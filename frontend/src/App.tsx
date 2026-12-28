@@ -11,6 +11,7 @@ import { AccountSettings } from './components/AccountSettings';
 import { AuthView } from './components/AuthView';
 import { FollowupForm } from './components/FollowupForm';
 import { FollowupTable } from './components/FollowupTable';
+import { LandingPage } from './components/LandingPage';
 import { PublicPage } from './components/PublicPage';
 import { TemplateEditor } from './components/TemplateEditor';
 import type { Account, DashboardStats, Followup } from './types';
@@ -30,8 +31,19 @@ function parsePublicRoute(pathname: string): {
   return null;
 }
 
+function getInitialAuthMode(search: string): 'login' | 'register' {
+  const params = new URLSearchParams(search);
+  return params.get('mode') === 'register' ? 'register' : 'login';
+}
+
 export function App() {
-  const publicRoute = parsePublicRoute(window.location.pathname);
+  const [pathname, setPathname] = useState(window.location.pathname);
+  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>(
+    () => getInitialAuthMode(window.location.search)
+  );
+
+  const publicRoute = parsePublicRoute(pathname);
+  const isAppRoute = pathname === '/app' || pathname.startsWith('/app/');
 
   const [account, setAccount] = useState<Account | null>(null);
   const [authLoading, setAuthLoading] = useState(!publicRoute);
@@ -51,6 +63,23 @@ export function App() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [workerNotice, setWorkerNotice] = useState<string | null>(null);
   const [runningWorker, setRunningWorker] = useState(false);
+
+  const navigate = useCallback((to: string) => {
+    window.history.pushState({}, '', to);
+    const url = new URL(to, window.location.origin);
+    setPathname(url.pathname);
+    setAuthInitialMode(getInitialAuthMode(url.search));
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPathname(window.location.pathname);
+      setAuthInitialMode(getInitialAuthMode(window.location.search));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -81,13 +110,24 @@ export function App() {
   }, [publicRoute]);
 
   useEffect(() => {
-    if (account && tab === 'dashboard') {
+    if (account && isAppRoute && tab === 'dashboard') {
       loadDashboard();
     }
-  }, [account, tab, loadDashboard]);
+  }, [account, isAppRoute, tab, loadDashboard]);
 
   if (publicRoute) {
     return <PublicPage mode={publicRoute.mode} token={publicRoute.token} />;
+  }
+
+  if (!isAppRoute) {
+    return (
+      <LandingPage
+        isAuthenticated={Boolean(account)}
+        onNavigateApp={(mode = 'login') =>
+          navigate(mode === 'register' ? '/app?mode=register' : '/app')
+        }
+      />
+    );
   }
 
   if (authLoading) {
@@ -99,7 +139,14 @@ export function App() {
   }
 
   if (!account) {
-    return <AuthView onAuthenticated={setAccount} />;
+    return (
+      <AuthView
+        key={authInitialMode}
+        initialMode={authInitialMode}
+        onAuthenticated={setAccount}
+        onBackHome={() => navigate('/')}
+      />
+    );
   }
 
   async function handleAction(
@@ -145,11 +192,17 @@ export function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand">
+          <button
+            type="button"
+            className="brand"
+            onClick={() => navigate('/')}
+            style={{ background: 'transparent', border: 0, padding: 0, cursor: 'pointer' }}
+            title="Voir la page vitrine"
+          >
             <span className="brand-mark">RP</span>
             <span className="brand-name">RelancePro</span>
             <span className="brand-sub">{account.business_name}</span>
-          </div>
+          </button>
 
           <nav className="nav-tabs" aria-label="Navigation principale">
             <button

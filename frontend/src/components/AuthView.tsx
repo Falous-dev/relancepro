@@ -3,7 +3,9 @@ import { api, setStoredToken } from '../api/client';
 import type { Account } from '../types';
 
 interface AuthViewProps {
+  initialMode?: 'login' | 'register';
   onAuthenticated: (account: Account) => void;
+  onBackHome?: () => void;
 }
 
 const TIMEZONES = [
@@ -14,8 +16,12 @@ const TIMEZONES = [
   'UTC',
 ];
 
-export function AuthView({ onAuthenticated }: AuthViewProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+export function AuthView({
+  initialMode = 'login',
+  onAuthenticated,
+  onBackHome,
+}: AuthViewProps) {
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -215,6 +221,18 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
               : 'Créer le compte commerce'}
           </button>
         </form>
+
+        {onBackHome && (
+          <div style={{ marginTop: 16, textAlign: 'center' }}>
+            <button
+              type="button"
+              className="link-button"
+              onClick={onBackHome}
+            >
+              Retour à la présentation
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ Micro-SaaS de **relance de devis** et de **demande d’avis Google par e-mail un
 
 ## Fonctionnalités MVP
 
+- **Page vitrine publique (`/`) & accès application (`/app`)** : présentation produit orientée B2B local (fonctionnement, comparatif e-mail vs SMS, tarifs, FAQ) avec accès direct vers `/app` (connexion / création de compte démo).
 - **Compte commerce** : authentification par e-mail/mot de passe, nom d’enseigne, lien fiche Google Review, signature e-mail, fuseau horaire et délai initial d’envoi avis (J+1 ou J+2).
 - **Formulaire rapide « Nouveau suivi »** : création en quelques secondes d’un suivi `Devis` ou `Avis Google` (prénom, e-mail, montant optionnel, date de référence).
 - **Automatisations e-mail planifiées (worker cron)** :
