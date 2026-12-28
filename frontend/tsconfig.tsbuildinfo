@@ -1,1 +1,0 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/api/client.ts","./src/components/AccountSettings.tsx","./src/components/AuthView.tsx","./src/components/FollowupForm.tsx","./src/components/FollowupTable.tsx","./src/components/PublicPage.tsx","./src/components/TemplateEditor.tsx","./src/types/index.ts"],"version":"5.9.3"}
